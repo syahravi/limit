@@ -1,0 +1,144 @@
+/* Salinan global.css syahravi.id (komponen dasar .link, .cta-outline, .mono, .reveal apa adanya).
+ * Beda dari sumber: jalur impor token, dan Tailwind v4 hanya memuat utilitas tata letak:
+ * tanpa theme bawaan (palet/spacing Tailwind tidak dipakai) dan tanpa preflight. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./tokens.css";
+/* Pindai kelas utilitas hanya di src/ (bukan README/PRD). */
+@source "../";
+
+/* Hallmark · pre-emit critique: P5 H4 E4 S4 R5 V5 */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  width: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Nav sticky setinggi --banner-height; tanpa ini judul target anchor (#contact, #teaching) tertutup nav. */
+  scroll-padding-top: var(--banner-height);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg { max-width: 100%; display: block; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+h2 { font-size: var(--text-3xl); }
+h3 { font-size: var(--text-lg); font-weight: 700; }
+
+p { margin: 0; }
+
+a { color: inherit; }
+
+.wrap {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.muted { color: var(--color-muted); }
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+/* Links styled as quiet typographic affordances — C3 */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+  transition: text-decoration-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover { text-decoration-color: var(--color-accent); color: var(--color-accent-text); }
+}
+.link:active { color: var(--color-ink-2); }
+
+/* Outlined chip CTA — C1 */
+.cta-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.75rem 1.375rem;
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+  background: transparent;
+  transition: background-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out),
+              transform 100ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cta-outline:hover { background: var(--color-ink); color: var(--color-paper); transform: translateY(-1.5px); }
+}
+.cta-outline:active { transform: translateY(0); }
+
+/* Section rhythm — deliberately uneven, not equal top/bottom everywhere */
+.section-tight { padding-block: var(--space-2xl) var(--space-xl); }
+.section-generous { padding-block: var(--space-3xl) var(--space-2xl); }
+
+/* One orchestrated entrance for above-the-fold content only */
+.reveal {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: reveal var(--dur-long) var(--ease-out) forwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes reveal {
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+  }
+  .reveal { animation: reveal-reduced 150ms linear forwards; }
+  @keyframes reveal-reduced { to { opacity: 1; transform: none; } }
+}

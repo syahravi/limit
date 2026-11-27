@@ -1,0 +1,98 @@
+<!doctype html>
+<!--
+	Sumber public/og-image.png (1200×630). Pola sama dengan scripts/og-image.html di syahravi.id;
+	warna dan font diambil dari src/styles/tokens.css. Render ulang dari root repo (Windows, Edge):
+	"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --hide-scrollbars \
+		--force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=10000 \
+		--screenshot="$PWD/public/og-image.png" "file:///$PWD/scripts/og-image.html"
+-->
+<html lang="id">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="stylesheet" href="../src/styles/tokens.css" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=IBM+Plex+Mono:wght@500&display=block"
+			rel="stylesheet"
+		/>
+		<style>
+			* {
+				margin: 0;
+				box-sizing: border-box;
+			}
+
+			html,
+			body {
+				width: 1200px;
+				height: 630px;
+				overflow: hidden;
+			}
+
+			body {
+				display: flex;
+				flex-direction: column;
+				padding: 72px 80px 64px;
+				background: var(--color-paper);
+				color: var(--color-ink);
+				-webkit-font-smoothing: antialiased;
+			}
+
+			.mono {
+				font-family: var(--font-mono);
+				font-weight: 500;
+				font-size: 24px;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+			}
+
+			.top {
+				display: flex;
+				justify-content: space-between;
+			}
+
+			.top__url {
+				color: var(--color-muted);
+			}
+
+			h1 {
+				margin-block: auto;
+				font-family: var(--font-display);
+				font-weight: 800;
+				font-size: 116px;
+				line-height: 1.05;
+				letter-spacing: -0.02em;
+			}
+
+			h1 span {
+				color: var(--color-accent);
+			}
+
+			.rule {
+				height: 6px;
+				background: var(--color-ink);
+			}
+
+			.meta {
+				display: flex;
+				justify-content: space-between;
+				margin-block-start: 28px;
+				color: var(--color-muted);
+			}
+
+			.meta__status {
+				color: var(--color-ink);
+			}
+		</style>
+	</head>
+	<body>
+		<div class="top mono">
+			<span>Syahravi</span>
+			<span class="top__url">limit.syahravi.id</span>
+		</div>
+		<h1>Kalkulator<br />Limit<span>.</span></h1>
+		<div class="rule"></div>
+		<div class="meta mono">
+			<span>Free tool</span>
+			<span class="meta__status">Tanpa login</span>
+		</div>
+	</body>
+</html>

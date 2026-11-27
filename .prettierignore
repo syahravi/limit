@@ -1,0 +1,8 @@
+.next
+out
+node_modules
+package-lock.json
+src/styles/tokens.css
+PRD-kalkulator-limit-v2.2.md
+src/styles/global.css
+scripts/og-image.html

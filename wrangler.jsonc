@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kalkulator-limit",
+  "compatibility_date": "2026-11-27",
+  "observability": {
+    "enabled": true,
+  },
+  // Next.js `output: "export"` menulis situs statis ke out/ (termasuk 404.html dari app/not-found.tsx).
+  // Tanpa Worker: hanya static assets.
+  "build": {
+    "command": "npm run build",
+  },
+  "routes": [{ "pattern": "limit.syahravi.id", "custom_domain": true }],
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+  },
+}
