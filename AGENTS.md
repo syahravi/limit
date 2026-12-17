@@ -10,19 +10,21 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Kalkulator Limit
 
-Kalkulator sisa limit langganan AI (Claude, Antigravity, Codex, dll.) untuk beberapa akun, bahasa Indonesia ("aku" → "kamu"): sisa berapa persen, berapa persen per hari agar limit habis tepat saat reset, di depan atau di belakang laju, dan akun mana dipakai dulu. Side project syahravi.id. Domain: limit.syahravi.id (belum di-deploy). Spesifikasi: `PRD-kalkulator-limit-v2.2.md`.
+Kalkulator sisa limit langganan AI (Claude, Antigravity, Codex, dll.) untuk beberapa akun, bahasa Indonesia ("aku" → "kamu"): sisa berapa persen, berapa persen per hari agar limit habis tepat saat reset, di depan atau di belakang laju, dan akun mana dipakai dulu. Side project syahravi.id. Domain: limit.syahravi.id (belum di-deploy). Spesifikasi: `PRD-kalkulator-limit-v2.3.md`.
 
 ## Development
 
-- Node >=22, npm. Next.js App Router dengan `output: "export"` (hasil di `out/`), React, TypeScript strict, Tailwind v4, Vitest.
-- Dev: `rtk npm run dev`. Build: `rtk npm run build`. Cek: `rtk npm run typecheck`, `rtk npm run lint`, `rtk npm run test`.
-- Deploy: Cloudflare Workers static assets (bukan Pages), `wrangler.jsonc` menunjuk `out/`. Validasi: `rtk npx wrangler deploy --dry-run`; deploy: `rtk npm run deploy` (butuh login). Node >=22.12; kalau npm 11.16+ memblokir install script: `npm approve-scripts workerd esbuild` lalu `npm rebuild workerd esbuild`.
-- Rumus ada di fungsi murni `src/lib` (calc, rank, akun, migrate, storage, format) dengan uji di `src/lib/__tests__`; ubah rumus = ubah uji dari tabel PRD bagian 9 dan 9.1 dulu.
+- Node >=22, npm. Next.js App Router dengan `output: "export"` (hasil di `out/`), React, TypeScript strict, Tailwind v4, Vitest, plus satu Cloudflare Worker di `worker/` yang hanya menangani `/api/*` (`assets.run_worker_first: ["/api/*"]`, aset lain langsung dari `out/`).
+- Dev: `rtk npm run dev` untuk UI saja (`next dev` tidak melayani `/api/*`); untuk mengetes UI + Worker `/api/*` secara lokal gunakan `rtk npx wrangler dev` dengan `.dev.vars` lokal (jangan pakai database produksi; `.dev.vars` ada di `.gitignore`).
+- Build: `rtk npm run build`. Cek: `rtk npm run typecheck`, `rtk npm run lint`, `rtk npm run test`.
+- Deploy: Cloudflare Workers static assets + Worker `/api/*`, `wrangler.jsonc` menunjuk `worker/index.ts` dan `out/`. Secret Turso: `TURSO_URL` dan `TURSO_AUTH_TOKEN` via `wrangler secret put` (jangan tulis nilai ke file/log). Validasi: `rtk npx wrangler deploy --dry-run`; deploy: `rtk npm run deploy` (butuh login). Node >=22.12; kalau npm 11.16+ memblokir install script: `npm approve-scripts workerd esbuild` lalu `npm rebuild workerd esbuild`.
+- Rumus ada di fungsi murni `src/lib` (calc, rank, akun, migrate, storage, format, slot) dengan uji di `src/lib/__tests__` dan `worker/__tests__`; ubah rumus = ubah uji dari tabel PRD bagian 9 dan 9.1 dulu.
 - Semua perintah shell lewat `rtk`.
 
 ## Batas produk
 
-- Tanpa login, server, API route, database, dan pembacaan usage otomatis. Data hanya di localStorage (`kalkulator-limit-v2`), dibaca setelah mount agar tidak ada hydration mismatch. Hanya nama panggilan; tanpa email, kata sandi, atau token.
+- Tanpa login, Next API route, dan pembacaan usage otomatis. State kerja harian tetap di localStorage (`kalkulator-limit-v2`), dibaca setelah mount agar tidak ada hydration mismatch. Hanya nama panggilan; tanpa email, kata sandi, atau token.
+- Cloud opsional: 3 slot snapshot manual per kode acak 22 karakter (`#k=...`, disimpan di `kalkulator-limit-kode`) lewat Worker `/api/*` dan Turso. Opt-in ketat: nol request ke `/api` saat halaman dibuka tanpa tautan `#k=`; request hanya terjadi jika URL membawa `#k=` valid atau pengguna membuka panel "Slot simpan" dengan kode yang sudah ada.
 - Tanpa analytics dan tanpa request ke domain lain saat halaman dibuka (font diunduh saat build). Klaim privasi di UI harus tetap benar; cek tab Network sebelum mengubahnya.
 
 ## Brand dan UI

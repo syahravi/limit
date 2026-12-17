@@ -1,6 +1,7 @@
-# PRD v2.2: Kalkulator Limit Langganan AI
+# PRD v2.3: Kalkulator Limit Langganan AI
 
-Status: draft v2.2 · 27/11/2026 · Pemilik: Ravi · Pengganti: `PRD-kalkulator-limit.md` (v1)
+Status: draft v2.3 · 17/12/2026 · Pemilik: Ravi · Pengganti: `PRD-kalkulator-limit-v2.2.md` (v2.2)
+Perubahan v2.3 (17/12/2026): **fitur 3 slot simpan cloud (Turso)** via satu Cloudflare Worker `/api/*` di samping static export `out/` (bagian 1, 4, 5, 5.1, 10.2, 11, 11.1, 12). Identitas memakai tautan simpan `#k=<kode>` (22 karakter base64url, tanpa login), opt-in ketat (nol request `/api` saat halaman dibuka tanpa `#k=`), dan deteksi data basi (optimistic concurrency). Rumus (6), vektor uji (9, 9.1), dan token brand (10.1) tidak berubah.
 Perubahan v2.2 (27/11/2026): (a) **stack ditetapkan**: Next.js static export + React + TypeScript + Tailwind v4 + Vitest, dipilih agar repo relevan bagi reviewer teknis/perekrut (bagian 11, 11.1, 16); (b) **label `penyedia` per akun** untuk Claude, Antigravity, Codex, dan lainnya (bagian 5, 7, 8, 9.1); (c) alamat `limit-claude.syahravi.id` dari Ravi (bagian 14); (d) kriteria penerimaan 13–18 dan brief agen diperbarui. Rumus (6), vektor uji (9), dan token brand (10.1) tidak berubah.
 Perubahan v2.1: **mendukung beberapa akun** (bagian 3, 5, 6.1, 7, 8, 9.1, 10, 12, 14). Selebihnya sama dengan v2.
 Lingkup dokumen ini: **PRD saja**. Kode dikerjakan Ravi di AI agent omp. Prototipe v1 (`kalkulator-limit.html`) hanya referensi rumus, bukan basis kode final.
@@ -10,7 +11,7 @@ Brand: syahravi.id, tema Hallmark "Manifesto", dari Notion Konteks / Desain / "B
 
 ## 1. Inti
 
-Satu halaman statis (hasil build Next.js static export) sebagai side project syahravi.id yang sekaligus menjadi contoh kode. Pengguna mengisi sisa persen limit dan waktu reset; halaman menjawab: **sisa berapa, tinggal berapa lama, sudah di depan atau di belakang laju, dan berapa persen per hari agar limit habis tepat saat reset.** Tanpa login, tanpa database, tanpa server; data hanya di perangkat.
+Satu halaman statis (hasil build Next.js static export) sebagai side project syahravi.id yang sekaligus menjadi contoh kode. Pengguna mengisi sisa persen limit dan waktu reset; halaman menjawab: **sisa berapa, tinggal berapa lama, sudah di depan atau di belakang laju, dan berapa persen per hari agar limit habis tepat saat reset.** Tanpa login. Data kerja harian tetap di perangkat (`localStorage`), dengan **3 slot simpan snapshot cloud opsional** (Turso) yang diakses lewat tautan simpan acak (`#k=<kode>`).
 
 ## 2. Masalah
 
@@ -46,7 +47,7 @@ Pengguna utama: pemakai langganan AI berbatas persen (Claude Code dan sejenisnya
 | Tujuan            | Angka benar sesuai rumus dan vektor uji di bagian 9                                                              |
 | Tujuan            | Tampil konsisten dengan brand syahravi.id                                                                        |
 | Tujuan            | Repo layak dibaca reviewer teknis: TypeScript strict, tes otomatis dari vektor PRD, CI hijau, README dengan demo |
-| Bukan tujuan      | Login, database, sinkron antar perangkat, analitik                                                               |
+| Bukan tujuan      | Login, sinkron otomatis real-time antar perangkat, analitik                                                      |
 | Bukan tujuan      | Membaca usage otomatis dari akun atau API penyedia                                                               |
 | Bukan tujuan (v1) | Dark mode (brand belum punya token gelap), jam aktif/hari libur                                                  |
 | Bukan tujuan      | Menjumlahkan persen antar akun (persen tiap akun berdiri sendiri, jumlahnya tidak bermakna)                      |
@@ -73,7 +74,15 @@ Model data: **Akun** (nama panggilan) berisi 1–3 **Limit** dan satu label **pe
 
 Aksi akun: tambah, ganti nama, duplikat (menyalin penyedia dan jenis limit, mengosongkan `pct` dan `resetAt`), hapus (dengan konfirmasi satu langkah), pilih akun aktif.
 
-Persistensi: localStorage kunci `kalkulator-limit-v2` berisi `{ versi: 2, aktif: idAkun, akun: [{ id, nama, penyedia?, limit: [{ jenis, jam, pct, resetAt }] }] }`; `penyedia` opsional, data v2.1 tanpa field ini valid dan dibaca sebagai kosong (`versi` tetap 2). Migrasi: jika `kalkulator-limit-v1` ada dan v2 belum, bungkus isinya jadi satu akun "Akun 1", lalu biarkan kunci v1 apa adanya. Tombol "Hapus semua data" menghapus kedua kunci. Zona waktu mengikuti perangkat. Entri akun yang rusak dibuang sendiri tanpa menggagalkan akun lain.
+Persistensi: localStorage kunci `kalkulator-limit-v2` berisi `{ versi: 2, aktif: idAkun, akun: [{ id, nama, penyedia?, limit: [{ jenis, jam, pct, resetAt }] }] }`; `penyedia` opsional, data v2.1 tanpa field ini valid dan dibaca sebagai kosong (`versi` tetap 2). Migrasi: jika `kalkulator-limit-v1` ada dan v2 belum, bungkus isinya jadi satu akun "Akun 1", lalu biarkan kunci v1 apa adanya. Kunci `kalkulator-limit-kode` menyimpan kode tautan simpan (22 karakter base64url) bila pengguna memakai slot cloud. Tombol "Hapus semua data" menghapus ketiga kunci lokal (`v1`, `v2`, dan `kode`); isi slot di server tetap ada dan masih dapat dibuka melalui tautan simpan. Zona waktu mengikuti perangkat. Entri akun yang rusak dibuang sendiri tanpa menggagalkan akun lain.
+
+### 5.1 Slot simpan cloud (3 slot manual)
+
+- **State vs snapshot**: State kerja harian tetap di `localStorage` (autosave). Turso hanya menyimpan 3 slot snapshot manual (nomor `1`–`3`); tiap slot berisi satu objek `Penyimpanan` utuh (seluruh akun) dan nama slot opsional (maks `BATAS_NAMA` = 30 karakter, kosong → `Slot n`).
+- **Tautan simpan**: Tanpa login. Identitas berupa tautan `https://limit.syahravi.id/#k=<kode>`, dengan `<kode>` = 16 byte acak (`crypto.getRandomValues`) base64url tanpa padding = 22 karakter `[A-Za-z0-9_-]`. Kode dibuat klien saat Simpan pertama, disimpan apa adanya di kolom `kode` server (tanpa hash), dan dikirim ke `/api/*` via header `Authorization: Bearer <kode>`. Memakai fragment `#` agar tidak terkirim ke server, `Referer`, atau log.
+- **Opt-in ketat**: Halaman tidak mengirim request ke `/api` saat dibuka, kecuali URL membawa `#k=` valid (tindakan eksplisit pengguna) atau pengguna membuka panel "Slot simpan" dan kode lokal sudah ada. Jika kode ditemukan di `#k=` setelah mount, kode disimpan ke `kalkulator-limit-kode`, lalu hash dibersihkan dengan `history.replaceState` (mempertahankan `pathname + search`).
+- **Optimistic concurrency (peringatan data basi)**: Server mengisi `diubah` (`Date.now()`). `PUT /api/slot/:n` mengirim `dasar` (`diubah` terakhir yang diketahui klien, atau `null` bila dianggap kosong) dan `paksa?: boolean`. Pembaruan atomik memakai satu query `INSERT ... ON CONFLICT(kode,nomor) DO UPDATE ... WHERE ?paksa = 1 OR slot.diubah = ?dasar`; jika `rowsAffected === 0`, server menjawab `409 { galat: "basi", diubah }` dan UI meminta konfirmasi `"Slot ini diubah di perangkat lain. Timpa tetap?"` sebelum mengulang dengan `paksa: true`.
+- **Konfirmasi dan batas**: Menimpa slot terisi, memuat slot (memakai aksi reducer `muat`), dan menghapus slot di server wajib memakai konfirmasi inline. Batas payload `PUT` = 64 KB (`413` bila lebih besar). Endpoint JSON bertajuk `Cache-Control: no-store`, tanpa CORS: `GET /api/slot`, `GET /api/slot/:n`, `PUT /api/slot/:n`, `DELETE /api/slot/:n`.
 
 ## 6. Rumus
 
@@ -272,7 +281,7 @@ Tidak dipakai: palet Trusted Partner (khusus Selected Work), Source Serif 4, pil
 | Pemilih akun                            | Deretan tombol `.cta-outline` (tinggi min 44px); akun aktif = invert ink/paper (`is-active`), bisa digulir horizontal di ponsel; tombol "Tambah akun" gaya `.link`                                           |
 | Ringkasan akun                          | Tabel di kartu `--color-paper-2`; header `.mono`; angka `--font-display`; tanpa warna per akun (token brand terbatas), pembeda = nama + label status teks + glyph; baris saran memakai `--color-accent-text` |
 | Aksi akun                               | Ganti nama, duplikat, hapus sebagai `.link` kecil di bawah pemilih; hapus meminta konfirmasi inline ("Hapus {nama}? Ya / Batal"), bukan dialog bawaan                                                        |
-| Footer                                  | Satu baris inline (pola Ft2): "© syahravi.id · Data hanya tersimpan di perangkat ini"                                                                                                                        |
+| Footer                                  | Satu baris inline (pola Ft2): "© syahravi.id · Privasi opt-in dijelaskan di blok Cara kerja & Privasi"                                                                                                        |
 | Animasi                                 | Satu `.reveal` pada blok hasil saat pertama muncul; pembaruan angka tanpa animasi                                                                                                                            |
 | Favicon / OG                            | Pakai `favicon.svg` situs; OG image khusus belum perlu (keputusan terbuka)                                                                                                                                   |
 
@@ -298,9 +307,9 @@ Layout: satu kolom, lebar baca maks sekitar 40rem \[INFERENCE: pilihan saya untu
 
 | Aspek         | Persyaratan                                                                                                                                                                                                                            |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Teknologi     | Next.js (App Router, `output: 'export'`) + React + TypeScript strict + Tailwind v4 + Vitest; hasil build statis tanpa server, tanpa API route, tanpa database; `tokens.css` + font dari sumber yang sama dengan situs. Rincian di 11.1 |
-| Jaringan      | Hanya memuat font (Google Fonts seperti situs); hitungan tanpa request                                                                                                                                                                 |
-| Privasi       | Tanpa cookie, analitik, atau pelacak; data hanya localStorage                                                                                                                                                                          |
+| Teknologi     | Next.js (App Router, `output: 'export'`) + React + TypeScript strict + Tailwind v4 + Vitest + satu Cloudflare Worker (`/api/*` dengan `@libsql/client/web` ke Turso); `tokens.css` + font dari sumber yang sama dengan situs. Rincian di 11.1 |
+| Jaringan      | Font diunduh saat build; saat dibuka tanpa `#k=`, nol request ke `/api` maupun domain lain; request `/api` hanya opt-in saat membuka panel slot dengan kode atau membuka tautan `#k=`                                                    |
+| Privasi       | Tanpa cookie, analitik, atau pelacak; data harian di `localStorage`; snapshot cloud opsional hanya dikirim saat pengguna menyimpan/membuka slot                                                                                              |
 | Aksesibilitas | Kontras teks ≥ 4.5:1 (pakai `--color-accent-text` untuk teks aksen kecil), target sentuh ≥ 44px, `aria-live="polite"` pada hasil, fokus terlihat, bisa dipakai hanya dengan keyboard                                                   |
 | Performa      | JS awal ≤ 150 KB gzip \[usulan: React + Next lebih besar dari anggaran 100 KB di v2; ukur dari output `next build`, lalu laporkan\]; hitung ulang tidak terasa                                                                         |
 | Peramban      | Chrome, Safari (iOS dan macOS), Firefox versi terkini; `datetime-local` wajib bekerja di ketiganya                                                                                                                                     |
@@ -311,11 +320,11 @@ Layout: satu kolom, lebar baca maks sekitar 40rem \[INFERENCE: pilihan saya untu
 
 | Lapisan   | Pilihan                                                                | Catatan                                                                     |
 | --------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Framework | Next.js App Router, `output: 'export'`                                 | Keluaran folder `out/` statis; tanpa server, API route, middleware          |
+| Framework | Next.js App Router, `output: 'export'` + Cloudflare Worker (`worker/`) | Keluaran folder `out/` statis tanpa Next API route; hanya `/api/*` memanggil Worker (`assets.run_worker_first`) |
 | UI        | React + TypeScript `strict`                                            | Satu komponen klien utama; `calc.ts` murni tanpa import React               |
 | Gaya      | Tailwind v4 + `tokens.css`                                             | Aturan di bagian 10                                                         |
 | State     | State lokal/`useReducer` + hook `useLocalStorage`; tanpa Redux/Zustand | Cukup untuk 10 akun; library state hanya bila ada alasan, dicatat di README |
-| Tes       | Vitest untuk fungsi murni (vektor 9 dan 9.1); tes komponen opsional    | Jalan tanpa browser                                                         |
+| Tes       | Vitest untuk fungsi murni (vektor 9, 9.1, slot) dan handler Worker SQLite `:memory:` | Jalan tanpa browser                                                         |
 | Lint      | ESLint + Prettier (bawaan Next)                                        |                                                                             |
 | CI        | GitHub Actions: install, lint, typecheck, test, build tiap push dan PR | Usulan automasi; dibuat setelah Ravi setuju (keputusan 12)                  |
 
@@ -325,9 +334,12 @@ Struktur:
 ```
 limit-claude/
   src/app/layout.tsx, page.tsx
-  src/components/Kalkulator.tsx, PemilihAkun.tsx, RingkasanAkun.tsx, DetailAkun.tsx
-  src/lib/calc.ts, rank.ts, migrate.ts, format.ts, storage.ts
-  src/lib/__tests__/calc.test.ts, rank.test.ts, migrate.test.ts
+  src/components/Kalkulator.tsx, PemilihAkun.tsx, RingkasanAkun.tsx, DetailAkun.tsx, PanelSlot.tsx
+  src/hooks/useAkunTersimpan.ts, useSekarang.ts, useSlot.ts
+  src/lib/calc.ts, rank.ts, migrate.ts, format.ts, storage.ts, slot.ts, slotApi.ts
+  src/lib/__tests__/calc.test.ts, rank.test.ts, migrate.test.ts, slot.test.ts, storage.test.ts
+  worker/index.ts, slot-handler.ts, skema.ts
+  worker/__tests__/slot-handler.test.ts
   src/styles/tokens.css, global.css
   .github/workflows/ci.yml
   README.md
@@ -355,6 +367,10 @@ Aturan klien: komponen yang membaca localStorage memakai `"use client"` dan memb
 16. Reload dengan data tersimpan tidak memunculkan peringatan hydration atau error di konsol.
 17. Label penyedia tampil di pemilih dan ringkasan, tidak memengaruhi peringkat; data tanpa penyedia tetap terbaca.
 18. README memuat butir di 11.1; CI hijau bila keputusan 12 = ya.
+19. Halaman yang dibuka tanpa `#k=` tidak mengirim satu pun request ke `/api/*` (walau `kalkulator-limit-kode` sudah ada di `localStorage`).
+20. Simpan pertama menghasilkan kode 22 karakter base64url dan tautan `#k=<kode>`; membuka halaman dengan `#k=<kode>` menyimpan kode ke `localStorage`, membersihkan hash dengan `history.replaceState`, dan memuat daftar slot tanpa hydration warning.
+21. Menimpa slot terisi, memuat slot, dan menghapus slot meminta konfirmasi inline; konflik data basi (`409 { galat: "basi" }`) menampilkan pesan konfirmasi dan dapat ditimpa dengan `paksa: true`.
+22. Tes `worker/__tests__/slot-handler.test.ts` terhadap SQLite `:memory:` nyata (termasuk verifikasi `rowsAffected === 0` saat `WHERE` upsert false) lolos semua bersama `npm run typecheck`, `npm run lint`, `npm run build`, dan `npx wrangler deploy --dry-run`.
 
 ## 13. Rencana kerja untuk agen omp
 

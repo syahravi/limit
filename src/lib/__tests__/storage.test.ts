@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { STATE_AWAL } from "../akun";
-import { hapusSemuaData, muat, simpan } from "../storage";
-import { KUNCI_V1, KUNCI_V2, type Penyimpanan } from "../types";
+import { hapusSemuaData, muat, muatKode, simpan, simpanKode } from "../storage";
+import { KUNCI_KODE, KUNCI_V1, KUNCI_V2, type Penyimpanan } from "../types";
 
 function pasangWindow(localStorage: unknown) {
   vi.stubGlobal("window", {
@@ -75,8 +75,23 @@ describe("storage: baca dan tulis", () => {
     expect(muat()).toEqual(data);
   });
 
-  it("hapusSemuaData membuang kunci v1 dan v2", () => {
-    const mem = storageMemori({ [KUNCI_V1]: "{}", [KUNCI_V2]: "{}" });
+  it("simpanKode lalu muatKode mengembalikan kode yang valid, menolak yang rusak", () => {
+    const mem = storageMemori();
+    pasangWindow(mem);
+    const kode = "AbCdEf0123456789-_XyZw";
+    simpanKode(kode);
+    expect(muatKode()).toBe(kode);
+
+    mem.data.set(KUNCI_KODE, "tidak-valid");
+    expect(muatKode()).toBeNull();
+  });
+
+  it("hapusSemuaData membuang kunci v1, v2, dan kode", () => {
+    const mem = storageMemori({
+      [KUNCI_V1]: "{}",
+      [KUNCI_V2]: "{}",
+      [KUNCI_KODE]: "AbCdEf0123456789-_XyZw",
+    });
     pasangWindow(mem);
     hapusSemuaData();
     expect(mem.data.size).toBe(0);

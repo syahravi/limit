@@ -40,3 +40,18 @@ export const BATAS_PENYEDIA = 20;
 
 export const KUNCI_V1 = "kalkulator-limit-v1";
 export const KUNCI_V2 = "kalkulator-limit-v2";
+export const KUNCI_KODE = "kalkulator-limit-kode";
+export const JUMLAH_SLOT = 3;
+
+export type NomorSlot = 1 | 2 | 3;
+
+export interface RingkasanSlot {
+  nomor: NomorSlot;
+  nama: string;
+  jumlahAkun: number;
+  diubah: number;
+}
+
+export interface SlotLengkap extends RingkasanSlot {
+  data: Penyimpanan;
+}

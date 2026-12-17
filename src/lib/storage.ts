@@ -1,5 +1,6 @@
 import { muatPenyimpanan } from "./migrate";
-import { KUNCI_V1, KUNCI_V2, type Penyimpanan } from "./types";
+import { kodeValid } from "./slot";
+import { KUNCI_KODE, KUNCI_V1, KUNCI_V2, type Penyimpanan } from "./types";
 
 /** localStorage bisa tidak ada atau melempar (mode privat, diblokir): selalu null/diam-diam. */
 function ambilStorage(): Storage | null {
@@ -28,12 +29,33 @@ export function simpan(data: Penyimpanan): void {
   }
 }
 
-/** "Hapus semua data": kedua kunci. */
+export function muatKode(): string | null {
+  const s = ambilStorage();
+  if (s === null) return null;
+  try {
+    const nilai = s.getItem(KUNCI_KODE);
+    return kodeValid(nilai) ? nilai : null;
+  } catch {
+    return null;
+  }
+}
+
+export function simpanKode(kode: string): void {
+  if (!kodeValid(kode)) return;
+  try {
+    ambilStorage()?.setItem(KUNCI_KODE, kode);
+  } catch {
+    // Kuota penuh atau diblokir: diam-diam.
+  }
+}
+
+/** "Hapus semua data": v1, v2, dan kode tautan simpan lokal. */
 export function hapusSemuaData(): void {
   try {
     const s = ambilStorage();
     s?.removeItem(KUNCI_V2);
     s?.removeItem(KUNCI_V1);
+    s?.removeItem(KUNCI_KODE);
   } catch {
     // diam-diam
   }
