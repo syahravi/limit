@@ -6,6 +6,7 @@ import { useAkunTersimpan } from "../hooks/useAkunTersimpan";
 import { useSekarang } from "../hooks/useSekarang";
 import { rankAccounts } from "../lib/rank";
 import { DetailAkun } from "./DetailAkun";
+import { PanelSlot } from "./PanelSlot";
 import { AksiAkun, PemilihAkun } from "./PemilihAkun";
 import { RingkasanAkun } from "./RingkasanAkun";
 
@@ -17,6 +18,7 @@ export function Kalkulator() {
   const { data, dispatch, hapusSemua } = useAkunTersimpan();
   const sekarang = useSekarang();
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(false);
+  const [versiReset, setVersiReset] = useState(0);
 
   const aktif = data.akun.find((a) => a.id === data.aktif) ?? data.akun[0];
   const banyak = data.akun.length >= 2;
@@ -71,6 +73,12 @@ export function Kalkulator() {
 
       {!banyak && aksi}
 
+      <PanelSlot
+        key={versiReset}
+        data={data}
+        onMuat={(d) => dispatch({ tipe: "muat", data: d })}
+      />
+
       <div className={BARIS_AKSI}>
         {konfirmasiHapus ? (
           <div className={BARIS_AKSI} role="group" aria-label="Konfirmasi hapus data">
@@ -80,6 +88,7 @@ export function Kalkulator() {
               className="link"
               onClick={() => {
                 hapusSemua();
+                setVersiReset((v) => v + 1);
                 setKonfirmasiHapus(false);
               }}
             >

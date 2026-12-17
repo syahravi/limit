@@ -4,7 +4,7 @@ export const SITE_URL = "https://limit.syahravi.id";
 export const NAMA_ALAT = "Kalkulator Limit";
 export const JUDUL = `${NAMA_ALAT} — Syahravi`;
 export const DESKRIPSI =
-  "Hitung sisa limit langganan AI per hari, cek di depan atau di belakang laju, dan lihat akun mana yang sebaiknya dipakai dulu. Data hanya di perangkatmu.";
+  "Hitung sisa limit langganan AI per hari, cek di depan atau di belakang laju, dan lihat akun mana yang sebaiknya dipakai dulu. Data tersimpan di perangkatmu, dengan slot simpan cloud opsional.";
 export const ALT_OG =
   "Kalkulator Limit. Syahravi. Alat gratis, tanpa login. Hitung sisa limit langganan AI per hari.";
 

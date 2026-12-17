@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Kalkulator Limit langganan AI: sisa, target per hari, dan saran akun. Static export, data hanya di perangkat.",
+  "description": "Kalkulator Limit langganan AI: sisa, target per hari, dan saran akun. Static export dengan 3 slot simpan cloud opsional.",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -19,6 +19,7 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

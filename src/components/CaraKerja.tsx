@@ -21,15 +21,17 @@ export function CaraKerja() {
 
       <h2>Privasi</h2>
       <p>
-        Hitungan jalan di browser. Data tersimpan hanya di perangkat ini (localStorage):
-        nama panggilan, persen, dan waktu reset, tanpa email, kata sandi, atau token.
-        Tidak ada akun, server, atau pelacak.
+        Hitungan jalan di browser. Data harian tersimpan di perangkat ini (localStorage):
+        nama panggilan, persen, dan waktu reset, tanpa email, kata sandi, atau pelacak.
+        Halaman tidak mengirim permintaan ke server saat dibuka. Slot simpan cloud bersifat
+        opsional dan hanya dikirim saat kamu membukanya atau memakai tautan simpan.
       </p>
 
       <h2>Dibuat dengan</h2>
       <p>
-        Next.js (static export), React, TypeScript, dan Tailwind v4. Rumus ada di fungsi
-        murni yang diuji dengan Vitest. Halaman ini statis dan tidak memanggil server.
+        Next.js (static export), React, TypeScript, dan Tailwind v4, dengan Cloudflare
+        Worker dan Turso untuk 3 slot simpan opsional. Rumus ada di fungsi murni yang diuji
+        dengan Vitest.
       </p>
     </aside>
   );
